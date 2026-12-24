@@ -1,0 +1,16 @@
+{
+  "name": "teen-patti-engine",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Teen Patti (three card brag): rules, exact odds, and computer players that calculate, bluff, read your bets and learn how you play. Play chips only. No dependencies.",
+  "keywords": ["teen patti", "3 patti", "three card brag", "card game", "game ai", "bot", "monte carlo", "bayesian", "odds"],
+  "license": "MIT",
+  "type": "module",
+  "main": "src/index.js",
+  "types": "src/index.d.ts",
+  "exports": { ".": { "types": "./src/index.d.ts", "default": "./src/index.js" } },
+  "bin": { "teen-patti-engine": "bin/cli.js" },
+  "files": ["src", "eval", "bin"],
+  "engines": { "node": ">=18" },
+  "scripts": { "test": "node --test", "eval": "node bin/cli.js eval", "tune": "node eval/tune.js" }
+}
