@@ -9,7 +9,11 @@ export const RULES = {
   blindTurns: 4,      // how often a player may bet blind before having to look
   sideShow: true,     // may a seen player ask the seen player before them to compare?
   seenMayShowBlind: false, // may a seen player ask a blind one for a show?
+  showPrice: 1,       // a show costs this many times a normal bet
+  brag: false,        // the hands count as in British Three Card Brag
 };
+/** The house rules of Three Card Brag: deal({ chips, rules: BRAG }) */
+export const BRAG = { brag: true, sideShow: false, showPrice: 2, blindTurns: 12 };
 
 /**
  * Deals a new hand.
@@ -42,7 +46,7 @@ export function legalMoves(g) {
   if (p.chips < unit) { moves.push({ type: 'allin', amount: p.chips }); return moves; }
   moves.push({ type: 'bet', amount: unit });
   if (g.stake * 2 <= r.maxStake * r.boot && p.chips >= unit * 2) moves.push({ type: 'bet', amount: unit * 2, raise: true });
-  if (others.length === 1 && (!p.seen || g.seats[others[0]].seen || r.seenMayShowBlind)) moves.push({ type: 'show', amount: unit });
+  if (others.length === 1 && (!p.seen || g.seats[others[0]].seen || r.seenMayShowBlind)) moves.push({ type: 'show', amount: Math.min(p.chips, unit * (r.showPrice || 1)) });
   if (r.sideShow && p.seen && others.length > 1) { const q = g.seats[before(g, g.turn)]; if (q.seen) moves.push({ type: 'sideshow', amount: unit }); }
   return moves;
 }
@@ -67,7 +71,7 @@ export function play(g, move) {
     const { from, to } = g.ask; note({ to: from }); g.ask = null; g.phase = 'bet';
     if (m.type === 'accept') {
       g.known[from].push({ seat: to, cards: g.seats[to].cards }); g.known[to].push({ seat: from, cards: g.seats[from].cards });
-      const loser = scoreOf(g.seats[from].cards) > scoreOf(g.seats[to].cards) ? to : from; // a tie goes against the one who asked
+      const loser = scoreOf(g.seats[from].cards, g.rules.brag) > scoreOf(g.seats[to].cards, g.rules.brag) ? to : from; // a tie goes against the one who asked
       g.seats[loser].packed = true; if (g.log) g.log.push({ seat: loser, type: 'pack', seen: true, stake: g.stake, sideshow: true });
     }
     g.turn = from; after(g); return g;
@@ -84,7 +88,7 @@ export function play(g, move) {
 }
 
 function showdown(g, why, asker = -1) { // the best hands first; on a tie the one who asked for the show loses
-  const groups = [], value = i => scoreOf(g.seats[i].cards) - (i === asker ? 0.5 : 0);
+  const groups = [], value = i => scoreOf(g.seats[i].cards, g.rules.brag) - (i === asker ? 0.5 : 0);
   inGame(g).sort((a, b) => value(b) - value(a)).forEach(i => { const top = groups[groups.length - 1]; if (top && value(top[0]) === value(i)) top.push(i); else groups.push([i]); });
   finish(g, groups, why);
 }

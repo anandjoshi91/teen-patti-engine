@@ -1,6 +1,6 @@
 // How a player thinks, as probabilities: given a situation, how likely is each move? The same model plays (by rolling
 // the dice on it) and reads others (by asking which hands would have made it play like that).
-import { strengthOfScore, scoreOf } from './hands.js';
+import { strength } from './hands.js';
 
 /** The numbers behind the model. They were found by self-play (eval/tune.js), not by hand. */
 export const TUNED = {
@@ -58,7 +58,7 @@ export function situation(moves, me, others, pot, stake, q) {
   const can = {}; let unit = 0; for (const m of moves) { can[kindOf(m)] = true; if (m.type === 'bet' && !m.raise) unit = m.amount; if (m.type === 'allin') unit = m.amount; }
   return { q, others, pot, stake, unit, blind: me.blind, can };
 }
-export const strengthOfHand = hand => strengthOfScore(scoreOf(hand));
+export const strengthOfHand = strength;
 export function pick(odds, r) { let i = 0; for (; i < odds.length - 1; i++) { r -= odds[i]; if (r < 0) break; } while (i && !odds[i]) i--; return i; }
 
 const SCRATCH = [0, 0, 0, 0, 0, 0, 0];

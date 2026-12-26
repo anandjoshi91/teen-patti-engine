@@ -1,6 +1,6 @@
 {
   "name": "teen-patti-engine",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Teen Patti (three card brag): rules, exact odds, and computer players that calculate, bluff, read your bets and learn how you play. Play chips only. No dependencies.",
   "keywords": ["teen patti", "3 patti", "three card brag", "card game", "game ai", "bot", "monte carlo", "bayesian", "odds"],
   "license": "MIT",

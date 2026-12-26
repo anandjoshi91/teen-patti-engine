@@ -30,7 +30,7 @@ export function createMemory({ keep = 0.96, trust = 0.6, doubt = 0.25, prior = P
       const shown = { ...(view.shown || {}) }; view.known.forEach(k => { shown[k.seat] = k.cards; });
       view.seats.forEach((p, seat) => {
         if (seat === view.me) return; const log = view.log.filter(e => e.seat === seat); if (!log.length) return;
-        const row = sum[seat] = sum[seat] || KINDS.map(() => 0), q = shown[seat] ? strengthOfHand(shown[seat]) : null;
+        const row = sum[seat] = sum[seat] || KINDS.map(() => 0), q = shown[seat] ? strengthOfHand(shown[seat], view.rules.brag) : null;
         KINDS.forEach((k, i) => { const P = STYLES[k], f = q !== null ? fit(log, q, P, view.rules, true) : GRID.reduce((a, x) => a + fit(log, x, P, view.rules, true), 0) / GRID.length; row[i] = row[i] * keep + trust * Math.log(f + 1e-9); });
         const top = Math.max(...row); for (let i = 0; i < row.length; i++) row[i] = Math.max(row[i] - top, -12); // nobody is ever ruled out for good
       });

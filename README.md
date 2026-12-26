@@ -22,6 +22,9 @@ console.log(game.result);                                      // { why, pot, wo
 
 A game is plain data: `JSON.stringify(game)` saves it, `JSON.parse` brings it back.
 
+
+**Three Card Brag,** the British relative, has house rules of its own: `deal({ chips, rules: BRAG })`. Three 3s are the best hand, ace-2-3 is the highest run, there is no side show, and to see the last opponent costs double. Pass `true` as the last argument of `odds`, `winChance`, `strength` and `compare` to count hands that way.
+
 ## The odds
 
 There are only 22,100 hands of three cards, so nothing has to be guessed.

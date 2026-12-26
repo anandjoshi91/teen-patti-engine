@@ -1,5 +1,5 @@
 export type Card = number;
-export interface Rules { boot: number; maxStake: number; potLimit: number; blindTurns: number; sideShow: boolean; seenMayShowBlind: boolean }
+export interface Rules { boot: number; maxStake: number; potLimit: number; blindTurns: number; sideShow: boolean; seenMayShowBlind: boolean; showPrice: number; brag: boolean }
 export type Move = { type: 'see' | 'pack' | 'accept' | 'refuse' } | { type: 'bet'; amount: number; raise?: true } | { type: 'show' | 'sideshow' | 'allin'; amount?: number };
 export interface Seat { chips: number; cards: Card[]; seen: boolean; packed: boolean; allIn: boolean; paid: number; blind: number; bets: number; raises: number }
 export interface Result { why: 'everyone else packed' | 'show' | 'pot limit' | 'all in'; pot: number; won: number[]; net: number[]; winners: number[]; shown: number[] }
@@ -11,18 +11,20 @@ export type Style = 'solid' | 'honest' | 'careful' | 'caller' | 'bluffer' | 'man
 export type Level = 'easy' | 'medium' | 'hard' | 'expert';
 export interface Memory { learn(view: View): void; read(seat: number): Record<Style, number>; forget(seat?: number): void; toJSON(): object }
 export const RULES: Rules;
+/** The house rules of British Three Card Brag */
+export const BRAG: Partial<Rules>;
 export function deal(options: { chips: number[]; dealer?: number; rules?: Partial<Rules>; random?: Random; deck?: Card[] }): Game;
 export function legalMoves(game: Game): Move[];
 export function play(game: Game, move: Move): Game;
 export function viewOf(game: Game, seat: number): View;
 export function potOf(game: Game): number;
-export function score(a: Card, b: Card, c: Card): number;
-export function scoreOf(hand: Card[]): number;
-export function compare(a: Card[], b: Card[]): number;
+export function score(a: Card, b: Card, c: Card, brag?: boolean): number;
+export function scoreOf(hand: Card[], brag?: boolean): number;
+export function compare(a: Card[], b: Card[], brag?: boolean): number;
 export function category(hand: Card[]): number;
-export function strength(hand: Card[]): number;
-export function odds(hand: Card[], gone?: Card[]): { win: number; tie: number; lose: number; hands: number };
-export function winChance(hand: Card[], opponents?: number, gone?: Card[]): number;
+export function strength(hand: Card[], brag?: boolean): number;
+export function odds(hand: Card[], gone?: Card[], brag?: boolean): { win: number; tie: number; lose: number; hands: number };
+export function winChance(hand: Card[], opponents?: number, gone?: Card[], brag?: boolean): number;
 export function countHands(): number[];
 export function cardName(card: Card): string;
 export function parseCard(text: string): Card;

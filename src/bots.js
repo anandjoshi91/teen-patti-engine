@@ -8,7 +8,7 @@ const othersOf = view => view.seats.map((p, seat) => ({ seat, seen: p.seen, bets
 
 /** A player who follows the model with the given numbers */
 export const modelBot = (P = TUNED) => (view, random) => {
-  const { moves } = view, me = view.seats[view.me], q = view.cards ? strengthOfHand(view.cards) : null;
+  const { moves } = view, me = view.seats[view.me], q = view.cards ? strengthOfHand(view.cards, view.rules.brag) : null;
   if (view.phase === 'ask') return { type: q > 0.35 + 0.3 * random() ? 'accept' : 'refuse' };
   const kind = KINDS[pick(moveOdds(situation(moves, me, othersOf(view), view.pot, view.stake, q), P), random())];
   return moveOf(moves, kind) || moveOf(moves, 'bet') || moveOf(moves, 'pack');
@@ -40,9 +40,9 @@ function think(view, random, { P, deals, calm, memory }) {
     const draw = () => { for (let i = at; i < at + 3; i++) { const j = i + Math.floor(random() * (deck.length - i)), t = deck[i]; deck[i] = deck[j]; deck[j] = t; } return [deck[at], deck[at + 1], deck[at + 2]]; };
     if (mine) hands[me] = mine; else { hands[me] = draw(); at += 3; }
     const Ps = Array.from({ length: n }, () => P);
-    others.forEach((o, x) => { let u = random(), kind = models[x][0]; for (const y of models[x]) { kind = y; u -= y.w; if (u < 0) break; } Ps[o.seat] = kind.S; if (knownOf[o.seat]) { hands[o.seat] = knownOf[o.seat]; return; } let h = draw(); if (!kind.blank) { let f = 0; for (let tries = 0; tries < 12; tries++) { f = kind.b[Math.round(strengthOfHand(h) * 40)]; if (random() < f) { f = 1; break; } if (tries < 11) h = draw(); } w *= f; } hands[o.seat] = h; at += 3; });
+    others.forEach((o, x) => { let u = random(), kind = models[x][0]; for (const y of models[x]) { kind = y; u -= y.w; if (u < 0) break; } Ps[o.seat] = kind.S; if (knownOf[o.seat]) { hands[o.seat] = knownOf[o.seat]; return; } let h = draw(); if (!kind.blank) { let f = 0; for (let tries = 0; tries < 12; tries++) { f = kind.b[Math.round(strengthOfHand(h, view.rules.brag) * 40)]; if (random() < f) { f = 1; break; } if (tries < 11) h = draw(); } w *= f; } hands[o.seat] = h; at += 3; });
     if (w < 0.01) continue; weight += w;
-    const q = hands.map(h => (h ? strengthOfHand(h) : 0));
+    const q = hands.map(h => (h ? strengthOfHand(h, view.rules.brag) : 0));
     options.forEach((m, i) => { sum[i] += w * playOut({ ...base, seats: view.seats.map((p, j) => ({ ...p, cards: hands[j] || [0, 1, 2] })), ask: view.ask && { ...view.ask }, log: null, result: null, known: view.seats.map(() => []) }, m, me, q, Ps, random); });
   }
   if (!weight) return modelBot(P)(view, random);
